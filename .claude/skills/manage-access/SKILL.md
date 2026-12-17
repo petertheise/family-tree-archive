@@ -39,6 +39,26 @@ python3 tools/access/access.py remove someone@example.com --yes
 Exit codes: 0 ok, 1 `check` found no match, 2 Cloudflare returned an
 unexpected list, 3 Cloudflare error, 4 the tool refused the request.
 
+## Adding someone and sending the welcome email
+
+When the owner says "add <email>" (optionally with a name or a note):
+
+1. Run `check`. If already allowed, say so and ask whether to resend the welcome email.
+2. Run `add <email>` (dry run). Fill in `welcome-email.md`:
+   - `{SITE_URL}`: the `ARCHIVE_URL` environment variable. If it is unset, ask the owner and never guess.
+   - `{FIRST_NAME}`: the name the owner gave, or ask for one. Never infer it from the address.
+   - `{EMAIL}`: the address.
+   - `{PERSONAL_NOTE}`: the owner's note if they gave one, otherwise an empty line.
+3. Show the owner, in one message: the exact address, the allowlist change, and the full email. Ask: "Add this address and send this email?"
+4. On a plain yes: run `add <email> --yes`. Only if it printed `applied`, send the email
+   from **peter.theise@gmail.com** using that account's Gmail `send_message` tool.
+   If the add fails, send nothing and report the error.
+5. Report both results in one line. Remind the owner that the person still needs
+   linking to their record in the tree (see below).
+
+Never send the welcome email to an address that is not on the allowlist, and never
+send it to anyone other than that one address (no cc, no bcc).
+
 ## If it fails
 
 - **Cloudflare error 10000 or HTTP 403 / "no rule allows host"**: the API token
