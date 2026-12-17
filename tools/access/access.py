@@ -69,6 +69,9 @@ def api(method: str, path: str, body: dict | None = None) -> dict:
             payload = json.load(e)
         except Exception:
             raise CloudflareError(f"{method} {path}: HTTP {e.code}") from None
+    except urllib.error.URLError as e:
+        # Must not fall through as a traceback: exit code 1 means "not on the list".
+        raise CloudflareError(f"{method} {path}: could not reach Cloudflare ({e.reason})") from None
     if not payload.get("success"):
         msgs = "; ".join(f"{x.get('code')}: {x.get('message')}" for x in payload.get("errors", []))
         raise CloudflareError(f"{method} {path}: {msgs or 'request failed'}")
